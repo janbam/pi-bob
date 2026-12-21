@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- feat: read the API key from `BOB_API_KEY`, the name Bob Shell and IBM's docs use. `IBM_BOB_API_KEY` and `IBM_BOB_KEY` still work as fallbacks.
+
 ## 0.2.9 - 2026-12-18
 
 - feat: show the Bobcoin monthly balance in the footer and prompt for feedback below 3% remaining, mirroring Bob IDE.

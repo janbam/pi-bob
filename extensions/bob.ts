@@ -217,11 +217,16 @@ function providerRequestBaseUrl(api: CompatibleApi): string {
 	return api === "anthropic-messages" ? baseUrl.replace(/\/inference\/v1$/, "/inference") : baseUrl;
 }
 
-function configuredApiKey(): { envName: "IBM_BOB_API_KEY" | "IBM_BOB_KEY"; value: string } | undefined {
-	const primary = env("IBM_BOB_API_KEY");
-	if (primary) return { envName: "IBM_BOB_API_KEY", value: primary };
-	const alias = env("IBM_BOB_KEY");
-	return alias ? { envName: "IBM_BOB_KEY", value: alias } : undefined;
+/** API-key env names in lookup order: Bob Shell's documented name first, then the older pi-bob names. */
+const API_KEY_ENV_NAMES = ["BOB_API_KEY", "IBM_BOB_API_KEY", "IBM_BOB_KEY"] as const;
+
+/** Returns the first non-empty API-key env var, with its name so pi can reference it as `$NAME`. */
+function configuredApiKey(): { envName: (typeof API_KEY_ENV_NAMES)[number]; value: string } | undefined {
+	for (const envName of API_KEY_ENV_NAMES) {
+		const value = env(envName);
+		if (value) return { envName, value };
+	}
+	return undefined;
 }
 
 function providerApiKeyReference(): string | undefined {

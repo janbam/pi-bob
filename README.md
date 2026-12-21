@@ -58,7 +58,7 @@ The extension registers provider id `ibm-bob`. It uses an isolated `ibm-bob-comp
 
 Model discovery is enabled by default:
 
-- With `IBM_BOB_API_KEY` or `IBM_BOB_KEY`, the extension fetches `/inference/v1/model/info` during Pi's async extension startup. This makes current models available to `--list-models` and `/model` immediately.
+- With `BOB_API_KEY` (or the older `IBM_BOB_API_KEY` / `IBM_BOB_KEY`), the extension fetches `/inference/v1/model/info` during Pi's async extension startup. This makes current models available to `--list-models` and `/model` immediately.
 - With `/login ibm-bob`, the extension fetches the catalog after login, and on token refresh only when no catalog is already cached (reusing a cached catalog avoids holding Pi's global auth-store lock across a network call). A sanitized, non-secret copy is cached with Pi's OAuth credentials so the models can be restored on later startups.
 - Entries returned by the authenticated catalog are registered when `model_info.exposed` is omitted or `true`. Routes explicitly marked `exposed: false` are ignored.
 - HTTP failures, timeouts, malformed responses, empty catalogs, and catalogs with no visible models retain the previous SSO catalog or fall back to `IBM_BOB_MODELS`. Bob still enforces route access during inference.
@@ -91,13 +91,13 @@ Pi stores the resulting Bob SSO access/refresh tokens in Pi's normal auth store 
 For non-interactive use with an approved Bob API key, run:
 
 ```bash
-export IBM_BOB_API_KEY="..." # IBM_BOB_KEY is also accepted; do not commit either
+export BOB_API_KEY="..." # same name as Bob Shell; IBM_BOB_API_KEY and IBM_BOB_KEY are also accepted. Do not commit it
 
 pi -e . --list-models
 pi -e . --model ibm-bob/premium
 ```
 
-API keys use Bob's `Authorization: Apikey ...` scheme by default. If your approved credential is instead a bearer token, set `IBM_BOB_AUTH_SCHEME=Bearer`. Pi resolves credentials in this order: runtime `--api-key`, a stored credential (including SSO), then the provider's environment-key fallback. The model catalog follows stored SSO metadata when SSO remains configured. Run `/logout ibm-bob` before switching from SSO to either `IBM_BOB_API_KEY` or runtime `--api-key`; runtime-only keys cannot drive startup discovery.
+API keys use Bob's `Authorization: Apikey ...` scheme by default. If your approved credential is instead a bearer token, set `IBM_BOB_AUTH_SCHEME=Bearer`. Pi resolves credentials in this order: runtime `--api-key`, a stored credential (including SSO), then the provider's environment-key fallback. The model catalog follows stored SSO metadata when SSO remains configured. Run `/logout ibm-bob` before switching from SSO to either `BOB_API_KEY` or runtime `--api-key`; runtime-only keys cannot drive startup discovery.
 
 Defaults are already set to:
 
@@ -121,8 +121,9 @@ For SSO, do **not** copy a token out of Bob's local credential store unless IBM 
 | --- | --- | --- |
 | `IBM_BOB_BASE_URL` | `https://api.us-east.bob.ibm.com/inference/v1` | Approved Bob/IBM endpoint base URL. For `anthropic-messages`, a trailing `/inference/v1` is normalized so the adapter sends requests to `/inference/v1/messages` rather than `/inference/v1/v1/messages`. |
 | `IBM_BOB_MODELS` | `premium` | Comma-separated fallback model IDs used when discovery is unavailable. |
-| `IBM_BOB_API_KEY` | unset | Approved API key/token. Keep it out of repo files. |
-| `IBM_BOB_KEY` | unset | Alias for `IBM_BOB_API_KEY`, matching Bob/OpenCode configuration. |
+| `BOB_API_KEY` | unset | Approved API key/token, same variable Bob Shell reads. Takes precedence over the two names below. Keep it out of repo files. |
+| `IBM_BOB_API_KEY` | unset | Older name for `BOB_API_KEY`, used when `BOB_API_KEY` is unset. |
+| `IBM_BOB_KEY` | unset | Alias matching Bob/OpenCode configuration, used when neither name above is set. |
 | `IBM_BOB_API` | `openai-completions` | One of `openai-completions`, `openai-responses`, `anthropic-messages`. |
 | `IBM_BOB_DISCOVER_MODELS` | `true` | Discover visible models from `/model/info`; entries explicitly marked `exposed: false` are excluded. |
 | `IBM_BOB_MODEL_DISCOVERY_TIMEOUT_MS` | `5000` | Startup/login discovery timeout in milliseconds. Also used by the routing-pair profile lookup. |

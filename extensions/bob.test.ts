@@ -13,6 +13,7 @@ import bobProvider, {
 
 const ENV_KEYS = [
 	"IBM_BOB_API",
+	"BOB_API_KEY",
 	"IBM_BOB_API_KEY",
 	"IBM_BOB_KEY",
 	"IBM_BOB_AUTH_BASE_URL",
@@ -538,6 +539,19 @@ describe("provider discovery", () => {
 		await bobProvider(captured.pi);
 		expect(captured.registration.apiKey).toBe("$IBM_BOB_KEY");
 		expect(captured.registration.headers.Authorization).toBeUndefined();
+	});
+
+	test("prefers Bob Shell's BOB_API_KEY over the IBM_BOB_* names", async () => {
+		process.env.BOB_API_KEY = "bob-shell-key";
+		process.env.IBM_BOB_API_KEY = "legacy-key";
+		globalThis.fetch = (async () =>
+			new Response(JSON.stringify(modelInfoPayload()), {
+				status: 200,
+				headers: { "Content-Type": "application/json" },
+			})) as unknown as typeof fetch;
+		const captured = captureProviderRegistration();
+		await bobProvider(captured.pi);
+		expect(captured.registration.apiKey).toBe("$BOB_API_KEY");
 	});
 
 	test("falls back to configured models when discovery fails without logging terminal controls", async () => {
